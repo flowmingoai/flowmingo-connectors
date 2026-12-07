@@ -78,6 +78,27 @@ describe('event triggers', () => {
     expect(items[0].candidate).toMatch(/hydrate/)
   })
 
+  it('should show the hydrated candidate in the sample of every event that names one', () => {
+    const named = Object.values(App.triggers).filter((trigger) => trigger.operation.sample?.candidate)
+
+    expect(named.map((trigger) => trigger.key).sort()).toEqual([
+      'application_created',
+      'application_rejected',
+      'candidate_stage_changed',
+      'interview_evaluated',
+      'interview_status_updated',
+      'invitation_email_status',
+      'invitation_lifecycle_updated',
+      'submission_reviewed'
+    ])
+    for (const trigger of named) {
+      const { sample } = trigger.operation
+      expect(sample.candidate).toMatchObject({ available: true, firstname: 'Alex', lastname: 'Kim', email: 'alex@example.com' })
+      expect(sample.candidate.id).toBe(sample.tal_candidate_id ?? sample.candidate_id)
+    }
+    expect(App.triggers.assessment_completed.operation.sample.candidate).toBeUndefined()
+  })
+
   it('should keep only the chosen assessment type and attach the result for hydration', async () => {
     api()
       .get(`${PREFIX}/events/v1`)

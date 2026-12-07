@@ -1,6 +1,6 @@
 {
   "name": "flowmingo-zapier",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Flowmingo on Zapier: triggers on hiring events and actions on candidates, applications and results, over the Flowmingo public API.",
   "main": "index.js",
   "private": true,

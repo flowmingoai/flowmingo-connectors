@@ -6,6 +6,20 @@ const hydrators = require('../lib/hydrators')
 
 const PAGE_SIZE = 100
 
+// What the getCandidate hydrator returns (GET /hiring/candidates/{id}/v1 plus `available`). Samples carry it so the Zap
+// editor and template builders can map the candidate's name and email before any live event exists.
+const SAMPLE_CANDIDATE = {
+  available: true,
+  firstname: 'Alex',
+  lastname: 'Kim',
+  email: 'alex@example.com',
+  phone: null,
+  external_id: null,
+  cv_link: 'https://data.flowmingo.ai/cv/alex.pdf',
+  thumb_cv_link: null,
+  created_at: '2026-10-19T08:30:00.000Z'
+}
+
 // One feed item becomes one Zapier item: the payload's fields at the top, the envelope beside them, and `id` set to
 // the event id so Zapier's dedupe never runs a Zap twice for one event.
 const toItem = (z, event, definition) => {
@@ -64,7 +78,10 @@ const buildTrigger = (definition) => {
         event_type: definition.event_type,
         sub_event: definition.sub_event_field ? definition.sample[definition.sub_event_field] : null,
         timestamp: '2026-10-20T09:15:30.123Z',
-        ...definition.sample
+        ...definition.sample,
+        ...(definition.candidate_id_field && {
+          candidate: { ...SAMPLE_CANDIDATE, id: definition.sample[definition.candidate_id_field] }
+        })
       }
     }
   }
